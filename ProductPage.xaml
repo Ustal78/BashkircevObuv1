@@ -73,8 +73,13 @@
                             <TextBlock Text="Доступные размеры: " FontSize="13"/>
 
                             <TextBlock Text="{Binding AvailableSizes}" FontSize="13"/>
+                            
                         </StackPanel>
-                        
+
+                        <Button Content="Удалить обувь" Grid.Column="2" Grid.Row="4" HorizontalAlignment="Right" VerticalAlignment="Center" Click="DeleteProductButton_Click" Loaded="DeleteProductButton_Loaded"/>
+
+                        <Button Content="Редактировать" Grid.Column="2" Grid.Row="3" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,30" Click="EditProductButton_Click" Loaded="DeleteProductButton_Loaded"/>
+
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>
@@ -103,6 +108,7 @@
 
             <Button Content="Оформить заказ" Name="OrderButton" Width="150" Margin="10,0,0,0" Click="OrderButton_Click"/>
             <Button Content="Аналитика" Name="AnalyticsButton" Width="120" Margin="10,0,0,0" Visibility="Collapsed" Click="AnalyticsButton_Click"/>
+            <Button Content="Добавить обувь" Name="AddProductButton"  Width="150" Margin="10,0,0,0" Visibility="Collapsed" Click="AddProductButton_Click"/>
         </StackPanel>
 
     </Grid>

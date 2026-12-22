@@ -35,13 +35,20 @@ namespace BashkircevObuv
         {
             get
             {
-                if (ProductPhoto == null)
+                if (string.IsNullOrEmpty(ProductPhoto))
                     return null;
 
-                return "/products/" + ProductPhoto;
+                string path = System.IO.Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    "Products",
+                    ProductPhoto);
+
+                if (System.IO.File.Exists(path))
+                    return path;
+
+                return "/Products/" + ProductPhoto;
             }
         }
-
         public virtual Category Category { get; set; }
         public virtual Manufacturers Manufacturers { get; set; }
         public virtual SubCategory SubCategory { get; set; }

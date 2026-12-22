@@ -56,9 +56,14 @@ namespace BashkircevObuv
             {
                 AnalyticsButton.Visibility = Visibility.Visible;
             }
+
+            if (CurrentUserClass.IsAdmin || CurrentUserClass.IsManager)
+            {
+                AddProductButton.Visibility = Visibility.Visible;
+            }
             else
             {
-                AnalyticsButton.Visibility = Visibility.Collapsed;
+                AddProductButton.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -137,6 +142,121 @@ namespace BashkircevObuv
             }
 
             Manager.MainFrame.Navigate(new AnalyticsPage());
+        }
+
+        private void AddProductButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!CurrentUserClass.IsAdmin && !CurrentUserClass.IsManager)
+            {
+                MessageBox.Show("У вас нет прав для добавления обуви.");
+                return;
+            }
+
+            Manager.MainFrame.Navigate(new AddEditPage());
+        }
+
+        private void DeleteProductButton_Loaded(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+
+            if (button != null)
+            {
+                button.Visibility =
+                    (CurrentUserClass.IsAdmin || CurrentUserClass.IsManager)
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        private void DeleteProductButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!CurrentUserClass.IsAdmin && !CurrentUserClass.IsManager)
+            {
+                MessageBox.Show("У вас нет прав для удаления обуви.");
+                return;
+            }
+
+            Button button = sender as Button;
+            Products selectedProduct = button.DataContext as Products;
+
+            if (selectedProduct == null)
+                return;
+
+            var result = MessageBox.Show(
+                "Вы действительно хотите удалить обувь «" +
+                selectedProduct.ProductName + "»?",
+                "Удаление обуви",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                var context = BashkircevObuvEntities.GetContext();
+
+                var stockItems = context.StockItems
+                    .Where(s => s.ProductID == selectedProduct.ProductID)
+                    .ToList();
+
+                var stockIds = stockItems
+                    .Select(s => s.StockItemID)
+                    .ToList();
+
+                bool hasOrders = context.OrderItems
+                    .Any(i => stockIds.Contains(i.StockItemID));
+
+                if (hasOrders)
+                {
+                    MessageBox.Show(
+                        "Нельзя удалить эту обувь, так как она уже присутствует в заказах.\n" +
+                        "Это необходимо для сохранения истории заказов.",
+                        "Удаление невозможно",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
+                    return;
+                }
+
+                context.StockItems.RemoveRange(stockItems);
+
+                var product = context.Products
+                    .FirstOrDefault(p => p.ProductID == selectedProduct.ProductID);
+
+                if (product != null)
+                {
+                    context.Products.Remove(product);
+                }
+
+                context.SaveChanges();
+
+                MessageBox.Show("Обувь успешно удалена.");
+
+                UpdateProducts();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка при удалении обуви: " + ex.Message);
+            }
+        }
+
+        private void EditProductButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!CurrentUserClass.IsAdmin && !CurrentUserClass.IsManager)
+            {
+                MessageBox.Show("У вас нет прав для редактирования обуви.");
+                return;
+            }
+
+            Button button = sender as Button;
+
+            Products selectedProduct = button.DataContext as Products;
+
+            if (selectedProduct == null)
+                return;
+
+            Manager.MainFrame.Navigate(new AddEditPage(selectedProduct));
         }
     }
 }
